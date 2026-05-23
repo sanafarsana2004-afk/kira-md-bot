@@ -1,0 +1,7 @@
+node_modules/
+kira_auth/
+temp/
+*.log
+*.webm
+.env
+config.js

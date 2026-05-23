@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>KIRA MD Session Generator</title>
+    <style>
+        body { font-family: monospace; background: #0a0a0a; color: #0f0; text-align: center; padding: 20px; }
+        .container { max-width: 500px; margin: auto; background: #111; padding: 20px; border-radius: 10px; }
+        button { background: #0f0; color: #000; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; margin: 10px; }
+        input { padding: 10px; margin: 10px; width: 80%; }
+        #qr { margin: 20px auto; }
+        #sessionString { word-break: break-all; background: #222; padding: 10px; border-radius: 5px; margin-top: 20px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🔐 KIRA MD Session Generator</h1>
+    <p>Choose method:</p>
+    <button onclick="startSession('qr')">📱 QR Code</button>
+    <button onclick="showPairing()">🔗 Pairing Code</button>
+    <div id="pairingInput" style="display:none;">
+        <input type="text" id="phoneNumber" placeholder="+91XXXXXXXXXX">
+        <button onclick="startPairing()">Get Code</button>
+    </div>
+    <div id="qr"></div>
+    <div id="pairingCode"></div>
+    <div id="sessionString"></div>
+</div>
+<script>
+    let currentMethod = null;
+    async function startSession(method) {
+        currentMethod = method;
+        document.getElementById('qr').innerHTML = '';
+        document.getElementById('pairingCode').innerHTML = '';
+        document.getElementById('sessionString').innerHTML = '';
+        const response = await fetch('/start', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ method })
+        });
+        const data = await response.json();
+        if (data.status === 'qr') {
+            document.getElementById('qr').innerHTML = `<img src="${data.qr}" width="250"/>`;
+        } else if (data.status === 'pairing') {
+            document.getElementById('pairingCode').innerHTML = `<h3>Pairing Code: ${data.code}</h3><p>Enter this code in WhatsApp Linked Devices</p>`;
+        } else if (data.status === 'success') {
+            document.getElementById('sessionString').innerHTML = `<b>Your Session String:</b><br><textarea rows="3" style="width:100%">${data.session}</textarea><br>Copy this and set as SESSION_ID in your cloud environment.`;
+        }
+    }
+    function showPairing() {
+        document.getElementById('pairingInput').style.display = 'block';
+        currentMethod = 'pairing';
+    }
+    async function startPairing() {
+        const phone = document.getElementById('phoneNumber').value;
+        const response = await fetch('/start', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ method: 'pairing', phoneNumber: phone })
+        });
+    }
+</script>
+</body>
+</html>
